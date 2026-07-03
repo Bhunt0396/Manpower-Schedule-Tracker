@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manpower Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f4f3ef;color:#1a1a18;font-size:14px;}
+header{background:#1a1a18;color:#f4f3ef;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+header h1{font-size:16px;font-weight:600;letter-spacing:0.02em;}
+.header-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.hbtn{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#f4f3ef;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit;}
+.hbtn:hover{background:rgba(255,255,255,0.2);}
+.hbtn.green{background:#16a34a;border-color:#15803d;}
+.hbtn.green:hover{background:#15803d;}
+.main{padding:16px;}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;background:#fff;border:1px solid #e5e3de;border-radius:10px;padding:12px;}
+.toolbar input,.toolbar select{font-size:13px;padding:7px 10px;border:1px solid #d1cfc8;border-radius:6px;background:#fff;font-family:inherit;outline:none;color:#1a1a18;}
+.toolbar input:focus,.toolbar select:focus{border-color:#3b82f6;}
+.toolbar button{font-size:13px;padding:7px 12px;border:1px solid #d1cfc8;border-radius:6px;background:#fff;cursor:pointer;font-family:inherit;color:#1a1a18;display:inline-flex;align-items:center;gap:5px;}
+.toolbar button:hover{background:#f4f3ef;}
+.top-row{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;}
+.toggle-label{font-size:12px;color:#888;display:flex;align-items:center;gap:5px;cursor:pointer;}
+.toggle-label input{accent-color:#3b82f6;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+.stat{background:#fff;border:1px solid #e5e3de;border-radius:10px;padding:12px 14px;}
+.stat .n{font-size:24px;font-weight:600;color:#1a1a18;}
+.stat .l{font-size:11px;color:#888;margin-top:2px;}
+.grid-wrap{overflow-x:auto;border:1px solid #e5e3de;border-radius:10px;background:#fff;margin-bottom:12px;}
+table{border-collapse:collapse;table-layout:fixed;}
+th,td{border:1px solid #e5e3de;padding:0;vertical-align:top;}
+th{font-size:10px;font-weight:600;color:#666;text-align:center;padding:5px 3px;white-space:nowrap;background:#fafaf8;}
+th.past-h{opacity:0.5;}
+th.today-h{color:#2563eb;background:#eff6ff;}
+th.wknd-h{background:#f5f3ee;color:#999;}
+th.delay-h{background:#fff7ed;}
+td.act-cell{text-align:center;padding:4px 2px;background:#fafaf8;vertical-align:middle;}
+td.job-cell{font-size:11px;font-weight:600;padding:6px 8px;background:#fafaf8;vertical-align:top;line-height:1.3;color:#1a1a18;}
+td.job-cell.done{background:#f4f3ef;color:#aaa;}
+td.day-cell{padding:3px;min-height:58px;background:#fff;vertical-align:top;}
+td.day-cell.past{background:#f9f8f6;}
+td.day-cell.today-col{background:#eff6ff;}
+td.day-cell.wknd{background:#f5f3ee;}
+td.day-cell.wknd.past{background:#eeecea;}
+td.day-cell.delay-day{background:#fff7ed;}
+td.day-cell.done-row{opacity:0.35;}
+.chip{display:flex;align-items:center;gap:2px;font-size:10px;font-weight:600;border-radius:4px;padding:2px 5px;margin:1px 0;cursor:pointer;white-space:nowrap;line-height:1.4;overflow:hidden;}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+.chip:hover{opacity:0.75;}
+.chip-iron{background:#dbeafe;color:#1e4fa3;}
+.chip-weld{background:#fce7f3;color:#9d174d;}
+.chip-labor{background:#d1fae5;color:#065f46;}
+.chip-super{background:#fef3c7;color:#92400e;}
+.chip-equip{background:#ede9fe;color:#5b21b6;}
+.chip-past{background:#f4f3ef;color:#999;}
+.bench-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:4px;padding:3px 8px;margin:3px;white-space:nowrap;}
+.bench-chip .bx{display:none;align-items:center;justify-content:center;width:15px;height:15px;border-radius:3px;font-size:11px;cursor:pointer;background:rgba(0,0,0,0.15);}
+.bench-chip:hover .bx{display:inline-flex;}
+.jbtn{background:#fff;border:1px solid #d1cfc8;cursor:pointer;padding:4px 6px;border-radius:6px;font-size:13px;line-height:1;color:#888;display:inline-flex;align-items:center;justify-content:center;}
+.jbtn:hover{background:#f4f3ef;}
+.jbtn.done-btn:hover{color:#16a34a;border-color:#86efac;}
+.jbtn.del-btn:hover{color:#dc2626;border-color:#fca5a5;}
+.wx-cell{text-align:center;padding:3px;cursor:pointer;font-size:15px;line-height:1;min-height:26px;display:flex;align-items:center;justify-content:center;gap:3px;background:#fafaf8;}
+.wx-cell:hover{background:#f4f3ef;}
+.wx-cell.past{opacity:0.4;pointer-events:none;}
+.wx-cell.wknd{background:#f5f3ee;}
+.wx-cell.delay-wx{background:#fff7ed;}
+.delay-tag{font-size:8px;background:#fed7aa;color:#9a3412;border-radius:3px;padding:1px 4px;font-weight:700;}
+.today-badge{display:inline-block;font-size:8px;background:#2563eb;color:#fff;border-radius:3px;padding:1px 4px;margin-left:2px;vertical-align:middle;}
+.wx-picker{background:#fff;border:1px solid #e5e3de;border-radius:12px;padding:16px;margin-bottom:12px;}
+.wx-picker h3{font-size:13px;font-weight:600;color:#444;margin-bottom:4px;}
+.wx-picker p{font-size:11px;color:#888;margin-bottom:10px;}
+.wx-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.wx-opt{font-size:20px;cursor:pointer;padding:6px 10px;border-radius:8px;border:1px solid #e5e3de;background:#fafaf8;line-height:1;position:relative;}
+.wx-opt:hover,.wx-opt.sel{background:#eff6ff;border-color:#93c5fd;}
+.wx-opt .ddot{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#f97316;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border:1px solid #e5e3de;border-radius:14px;padding:20px;width:340px;max-width:90vw;max-height:90vh;overflow-y:auto;}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:14px;}
+.modal label{font-size:12px;font-weight:600;display:block;margin-bottom:4px;margin-top:12px;color:#444;}
+.modal input[type=date]{font-size:13px;padding:7px 10px;border:1px solid #d1cfc8;border-radius:6px;width:100%;font-family:inherit;outline:none;}
+.rrow{display:flex;align-items:center;gap:8px;}
+.rrow input[type=range]{flex:1;accent-color:#22c55e;}
+.rrow input[type=range].blue{accent-color:#3b82f6;}
+.rval{font-size:13px;font-weight:600;min-width:30px;text-align:right;}
+.dur-bar{display:flex;height:10px;border-radius:4px;overflow:hidden;background:#f4f3ef;margin:8px 0;}
+.wknd-toggle{display:flex;gap:10px;margin-top:6px;}
+.wknd-btn{flex:1;padding:8px;border-radius:8px;border:1px solid #d1cfc8;background:#fafaf8;font-size:12px;font-weight:600;cursor:pointer;text-align:center;color:#666;font-family:inherit;}
+.wknd-btn.on{background:#dcfce7;border-color:#86efac;color:#15803d;}
+.card{background:#fff;border:1px solid #e5e3de;border-radius:10px;padding:14px;margin-bottom:12px;}
+.card h3{font-size:13px;font-weight:600;color:#444;margin-bottom:10px;}
+.arow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;}
+.arow label{font-size:12px;color:#888;width:54px;flex-shrink:0;}
+.arow select{font-size:13px;padding:6px 8px;border:1px solid #d1cfc8;border-radius:6px;flex:1;min-width:100px;font-family:inherit;background:#fff;outline:none;}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:#555;}
+.leg-dot{width:11px;height:11px;border-radius:3px;flex-shrink:0;}
+.save-toast{position:fixed;bottom:20px;right:20px;background:#1a1a18;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:200;opacity:0;transition:opacity 0.3s;pointer-events:none;}
+.save-toast.show{opacity:1;}
+textarea.import-box{width:100%;height:120px;font-size:11px;font-family:monospace;border:1px solid #d1cfc8;border-radius:6px;padding:8px;resize:vertical;outline:none;}
+@media(max-width:600px){
+  .stats{grid-template-columns:repeat(2,1fr);}
+  header h1{font-size:14px;}
+  .toolbar{gap:6px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>&#128588; Manpower Tracker</h1>
+  <div class="header-btns">
+    <button class="hbtn" onclick="exportData()">&#8595; Export</button>
+    <button class="hbtn" onclick="openImport()">&#8593; Import</button>
+    <button class="hbtn green" onclick="saveToast()">&#10003; Saved locally</button>
+  </div>
+</header>
+
+<div class="main">
+  <div class="toolbar">
+    <input id="jin" placeholder="Job site name" style="flex:2;min-width:130px;">
+    <button onclick="addJob()">+ Add job</button>
+    <input id="win" placeholder="Worker name" style="flex:2;min-width:110px;">
+    <select id="wtr" style="flex:1;min-width:100px;">
+      <option value="iron">Ironworker</option>
+      <option value="weld">Welder</option>
+      <option value="labor">Laborer</option>
+      <option value="super">Foreman</option>
+      <option value="equip">Equip. op.</option>
+    </select>
+    <button onclick="addWorker()">+ Add worker</button>
+  </div>
+
+  <div class="top-row">
+    <label class="toggle-label"><input type="checkbox" id="showDone" onchange="render()" checked> Show completed jobs</label>
+    <span style="font-size:11px;color:#aaa;margin-left:auto;">Last saved: <span id="last-saved">never</span></span>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div class="grid-wrap"><table id="board"></table></div>
+  <div id="wx-picker-area"></div>
+  <div id="modal-overlay" class="modal-overlay" onclick="closeModal(event)">
+    <div class="modal" id="modal-content" onclick="event.stopPropagation()"></div>
+  </div>
+  <div class="card" id="bench-section"></div>
+
+  <div class="card">
+    <h3>Assign worker to job</h3>
+    <div class="arow"><label>Worker</label><select id="aw"></select></div>
+    <div class="arow"><label>Job</label><select id="aj"></select></div>
+    <div class="arow"><label>Day</label><select id="ad"></select></div>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button onclick="doAssign()" style="padding:8px 16px;background:#1a1a18;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:inherit;font-size:13px;">Assign</button>
+      <button onclick="doUnassign()" style="padding:8px 16px;background:#fff;border:1px solid #d1cfc8;border-radius:6px;cursor:pointer;font-family:inherit;font-size:13px;">Remove</button>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:#dbeafe;border:1px solid #1e4fa3;"></div>Ironworker</div>
+    <div class="leg"><div class="leg-dot" style="background:#fce7f3;border:1px solid #9d174d;"></div>Welder</div>
+    <div class="leg"><div class="leg-dot" style="background:#d1fae5;border:1px solid #065f46;"></div>Laborer</div>
+    <div class="leg"><div class="leg-dot" style="background:#fef3c7;border:1px solid #92400e;"></div>Foreman</div>
+    <div class="leg"><div class="leg-dot" style="background:#ede9fe;border:1px solid #5b21b6;"></div>Equip. op.</div>
+    <div class="leg"><div class="leg-dot" style="background:#22c55e;"></div>Erection phase</div>
+    <div class="leg"><div class="leg-dot" style="background:#3b82f6;"></div>Cleanup phase</div>
+    <div class="leg"><div class="leg-dot" style="background:#fed7aa;border:1px solid #f97316;"></div>Weather delay</div>
+    <div class="leg"><div class="leg-dot" style="background:#f5f3ee;border:1px solid #ccc;"></div>Weekend</div>
+  </div>
+</div>
+
+<div class="save-toast" id="save-toast">Saved &#10003;</div>
+
+<script>
+const TRADE_CLASS={iron:'chip-iron',weld:'chip-weld',labor:'chip-labor',super:'chip-super',equip:'chip-equip'};
+const TRADE_LABEL={iron:'Ironworker',weld:'Welder',labor:'Laborer',super:'Foreman',equip:'Equip. op.'};
+const DELAY_WX=new Set(['🌧','⛈','🌨']);
+const WX=[
+  {icon:'☀️',label:'Clear',delay:false},
+  {icon:'⛅',label:'Partly cloudy',delay:false},
+  {icon:'☁️',label:'Overcast',delay:false},
+  {icon:'🌧',label:'Rain',delay:true},
+  {icon:'⛈',label:'Thunderstorm',delay:true},
+  {icon:'🌨',label:'Snow',delay:true},
+  {icon:'🌬',label:'High wind',delay:false},
+  {icon:'🌫',label:'Fog',delay:false},
+  {icon:'🥵',label:'Extreme heat',delay:false},
+];
+const DNAMES=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+const NOW=new Date(); NOW.setHours(0,0,0,0);
+
+function dateKey(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function isPast(d){return d.getTime()<NOW.getTime();}
+function isToday(d){return dateKey(d)===dateKey(NOW);}
+function isYest(d){const y=new Date(NOW);y.setDate(y.getDate()-1);return dateKey(d)===dateKey(y);}
+function isWeekend(d){return d.getDay()===0||d.getDay()===6;}
+function fmtDate(d){return(d.getMonth()+1)+'/'+(d.getDate());}
+function daysAhead(n){const d=new Date(NOW);d.setDate(d.getDate()+n);return dateKey(d);}
+function todayStr(){return dateKey(NOW);}
+
+function getVisibleDates(){
+  const mon=new Date(NOW);
+  const dow=mon.getDay();
+  mon.setDate(mon.getDate()-dow+(dow===0?-6:1));
+  mon.setHours(0,0,0,0);
+  const days=[];
+  const cursor=new Date(mon);
+  while(days.length<28){days.push(new Date(cursor));cursor.setDate(cursor.getDate()+1);}
+  const ti=days.findIndex(d=>isToday(d));
+  const start=ti===-1?0:Math.max(0,ti-1);
+  return days.slice(start,start+19);
+}
+
+function isDelayDay(dk){
+  const wx=state.weather[dk];
+  return wx&&DELAY_WX.has(wx.icon);
+}
+
+function getPhaseForDay(job,targetDk){
+  if(!job.startDate||job.erect===undefined||job.clean===undefined) return null;
+  const inclSat=!!job.inclSat, inclSun=!!job.inclSun;
+  const startDate=new Date(job.startDate+'T00:00:00');
+  const targetDate=new Date(targetDk+'T00:00:00');
+  if(targetDate.getTime()<startDate.getTime()) return null;
+  const totalWorkDays=job.erect+job.clean;
+  let workDayCount=0;
+  const cursor=new Date(startDate);
+  while(true){
+    const dow=cursor.getDay();
+    const isSat=dow===6,isSun=dow===0,isWknd=isSat||isSun;
+    const counts=!isWknd||(isSat&&inclSat)||(isSun&&inclSun);
+    const ck=dateKey(cursor);
+    const isDelayed=isDelayDay(ck)&&counts;
+    if(ck===targetDk){
+      if(isDelayed){
+        if(workDayCount>=0&&workDayCount<totalWorkDays)
+          return {phase:'delay',underlying:workDayCount<job.erect?'erect':'clean'};
+        return null;
+      }
+      if(!counts){
+        if(workDayCount>0&&workDayCount<totalWorkDays) return {phase:'weekend'};
+        return null;
+      }
+      if(workDayCount<job.erect) return {phase:'erect',day:workDayCount+1,total:job.erect};
+      if(workDayCount<totalWorkDays) return {phase:'clean',day:workDayCount-job.erect+1,total:job.clean};
+      return null;
+    }
+    if(counts&&!isDelayed) workDayCount++;
+    if(workDayCount>=totalWorkDays) return null;
+    cursor.setDate(cursor.getDate()+1);
+    if(cursor.getTime()>targetDate.getTime()+86400000*2) return null;
+  }
+}
+
+const DEFAULT_STATE={
+  jobs:[
+    {name:'Job site 1',done:false,erect:4,clean:3,startDate:todayStr(),inclSat:false,inclSun:false}
+  ],
+  workers:[],
+  assignments:{},
+  weather:{}
+};
+
+function loadState(){
+  try{
+    const s=localStorage.getItem('manpower-tracker-v1');
+    if(s) return JSON.parse(s);
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function saveState(){
+  try{
+    localStorage.setItem('manpower-tracker-v1',JSON.stringify(state));
+    const now=new Date();
+    document.getElementById('last-saved').textContent=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  }catch(e){}
+}
+
+let state=loadState();
+let editingWxDay=null;
+
+function akey(w,d){return w+'||'+d;}
+function getJobForDay(w,d){return state.assignments[akey(w,d)];}
+function setAssign(w,d,ji){state.assignments[akey(w,d)]=ji;saveState();}
+function delAssign(w,d){delete state.assignments[akey(w,d)];saveState();}
+
+function addJob(){
+  const v=document.getElementById('jin').value.trim();
+  if(!v)return;
+  state.jobs.push({name:v,done:false,erect:5,clean:2,startDate:todayStr(),inclSat:false,inclSun:false});
+  document.getElementById('jin').value='';
+  saveState();render();
+}
+function addWorker(){
+  const n=document.getElementById('win').value.trim();
+  const t=document.getElementById('wtr').value;
+  if(!n)return;
+  state.workers.push({name:n,trade:t});
+  document.getElementById('win').value='';
+  saveState();render();
+}
+function toggleDone(ji){state.jobs[ji].done=!state.jobs[ji].done;saveState();render();}
+function deleteJob(ji){
+  if(!confirm('Delete "'+state.jobs[ji].name+'"?')) return;
+  state.jobs.splice(ji,1);
+  const nA={};
+  Object.keys(state.assignments).forEach(k=>{
+    const v=state.assignments[k];
+    if(v===ji)return;
+    nA[k]=v>ji?v-1:v;
+  });
+  state.assignments=nA;saveState();render();
+}
+function deleteWorker(wi){
+  if(!confirm('Remove "'+state.workers[wi].name+'" from roster?')) return;
+  const name=state.workers[wi].name;
+  state.workers.splice(wi,1);
+  Object.keys(state.assignments).forEach(k=>{if(k.startsWith(name+'||'))delete state.assignments[k];});
+  saveState();render();
+}
+
+function openWxPicker(dk){
+  if(editingWxDay===dk){editingWxDay=null;document.getElementById('wx-picker-area').innerHTML='';return;}
+  editingWxDay=dk;
+  const cur=state.weather[dk]||null;
+  let html=`<div class="wx-picker">
+    <h3>Weather for ${dk}</h3>
+    <p>&#128309; Rain, thunderstorm, or snow adds a +1 day delay to any active job phase.</p>
+    <div class="wx-grid">`;
+  WX.forEach((wx,i)=>{
+    html+=`<div class="wx-opt${cur&&cur.icon===wx.icon?' sel':''}" title="${wx.label}" onclick="setWx('${dk}',${i})">
+      ${wx.icon}${wx.delay?'<span class="ddot"></span>':''}
+    </div>`;
+  });
+  html+=`</div>
+    <div style="display:flex;gap:8px;">
+      <button onclick="clearWx('${dk}')" style="padding:7px 12px;border:1px solid #d1cfc8;border-radius:6px;background:#fff;cursor:pointer;font-family:inherit;">Clear</button>
+      <button onclick="closeWxPicker()" style="padding:7px 12px;border:1px solid #d1cfc8;border-radius:6px;background:#fff;cursor:pointer;font-family:inherit;">Done</button>
+    </div>
+  </div>`;
+  document.getElementById('wx-picker-area').innerHTML=html;
+}
+function setWx(dk,i){state.weather[dk]=WX[i];saveState();render();openWxPicker(dk);}
+function clearWx(dk){delete state.weather[dk];saveState();render();closeWxPicker();}
+function closeWxPicker(){editingWxDay=null;document.getElementById('wx-picker-area').innerHTML='';}
+
+function openModal(html){
+  document.getElementById('modal-content').innerHTML=html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(e){
+  if(!e||e.target===document.getElementById('modal-overlay'))
+    document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function openDurModal(ji){
+  const job=state.jobs[ji];
+  const maxD=20;
+  openModal(`
+    <h3>${job.name}</h3>
+    <label>Job start date</label>
+    <input type="date" id="m-start" value="${job.startDate||todayStr()}">
+    <label style="color:#16a34a;">Erection: <span id="me-v">${job.erect}</span> working days</label>
+    <div class="rrow"><input type="range" min="0" max="${maxD}" step="1" value="${job.erect}" id="m-erect" oninput="updM()"><span class="rval" style="color:#16a34a;" id="mv-e">${job.erect}</span></div>
+    <label style="color:#2563eb;">Cleanup: <span id="mc-v">${job.clean}</span> working days</label>
+    <div class="rrow"><input type="range" class="blue" min="0" max="${maxD}" step="1" value="${job.clean}" id="m-clean" oninput="updM()"><span class="rval" style="color:#2563eb;" id="mv-c">${job.clean}</span></div>
+    <div class="dur-bar" id="m-bar">
+      <div style="width:${Math.round(job.erect/maxD*100)}%;background:#22c55e;height:10px;"></div>
+      <div style="width:${Math.round(job.clean/maxD*100)}%;background:#3b82f6;height:10px;"></div>
+    </div>
+    <label style="margin-top:14px;">Include weekends in duration count</label>
+    <div class="wknd-toggle">
+      <div id="btn-sat" class="wknd-btn${job.inclSat?' on':''}" onclick="this.classList.toggle('on')">Saturday</div>
+      <div id="btn-sun" class="wknd-btn${job.inclSun?' on':''}" onclick="this.classList.toggle('on')">Sunday</div>
+    </div>
+    <p style="font-size:10px;color:#aaa;margin-top:6px;">Weekends always show on the calendar. Toggle on to count them toward duration.</p>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button onclick="saveDur(${ji})" style="padding:9px 18px;background:#1a1a18;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:inherit;font-size:13px;">Save</button>
+      <button onclick="closeModal()" style="padding:9px 18px;border:1px solid #d1cfc8;border-radius:6px;background:#fff;cursor:pointer;font-family:inherit;font-size:13px;">Cancel</button>
+    </div>`);
+}
+function updM(){
+  const e=parseInt(document.getElementById('m-erect').value);
+  const c=parseInt(document.getElementById('m-clean').value);
+  const maxD=20;
+  document.getElementById('mv-e').textContent=e;
+  document.getElementById('mv-c').textContent=c;
+  document.getElementById('me-v').textContent=e;
+  document.getElementById('mc-v').textContent=c;
+  document.getElementById('m-bar').innerHTML=
+    `<div style="width:${Math.round(e/maxD*100)}%;background:#22c55e;height:10px;"></div>`+
+    `<div style="width:${Math.round(c/maxD*100)}%;background:#3b82f6;height:10px;"></div>`;
+}
+function saveDur(ji){
+  state.jobs[ji].erect=parseInt(document.getElementById('m-erect').value);
+  state.jobs[ji].clean=parseInt(document.getElementById('m-clean').value);
+  state.jobs[ji].startDate=document.getElementById('m-start').value;
+  state.jobs[ji].inclSat=document.getElementById('btn-sat').classList.contains('on');
+  state.jobs[ji].inclSun=document.getElementById('btn-sun').classList.contains('on');
+  closeModal();saveState();render();
+}
+
+function exportData(){
+  const json=JSON.stringify(state,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='manpower-'+dateKey(NOW)+'.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function openImport(){
+  openModal(`
+    <h3>Import tracker data</h3>
+    <p style="font-size:12px;color:#888;margin-bottom:10px;">Paste exported JSON below, or load a .json file. <strong>This will overwrite current data.</strong></p>
+    <textarea class="import-box" id="import-box" placeholder='Paste JSON here...'></textarea>
+    <div style="margin:8px 0;">
+      <input type="file" id="import-file" accept=".json" onchange="loadImportFile()" style="font-size:12px;">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button onclick="doImport()" style="padding:9px 18px;background:#1a1a18;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:inherit;font-size:13px;">Import</button>
+      <button onclick="closeModal()" style="padding:9px 18px;border:1px solid #d1cfc8;border-radius:6px;background:#fff;cursor:pointer;font-family:inherit;font-size:13px;">Cancel</button>
+    </div>`);
+}
+function loadImportFile(){
+  const file=document.getElementById('import-file').files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{document.getElementById('import-box').value=e.target.result;};
+  reader.readAsText(file);
+}
+function doImport(){
+  try{
+    const parsed=JSON.parse(document.getElementById('import-box').value);
+    if(!parsed.jobs||!parsed.workers) throw new Error('Invalid format');
+    state=parsed;
+    saveState();closeModal();render();
+    showToast('Data imported successfully');
+  }catch(e){
+    alert('Could not import: '+e.message);
+  }
+}
+
+function saveToast(){showToast('Already auto-saved to this device');}
+function showToast(msg){
+  const t=document.getElementById('save-toast');
+  t.textContent=msg+' ✓';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function render(){
+  const dates=getVisibleDates();
+  const showDone=document.getElementById('showDone').checked;
+  const visibleJobs=state.jobs.map((j,i)=>({...j,idx:i})).filter(j=>showDone||!j.done);
+
+  let totalChips=0;
+  dates.forEach(d=>{state.workers.forEach(w=>{if(getJobForDay(w.name,dateKey(d))!=null)totalChips++;});});
+  const benchWorkers=state.workers.filter(w=>dates.every(d=>getJobForDay(w.name,dateKey(d))==null));
+
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="n">${state.workers.length}</div><div class="l">Total crew</div></div>
+    <div class="stat"><div class="n">${state.jobs.filter(j=>!j.done).length}</div><div class="l">Active jobs</div></div>
+    <div class="stat"><div class="n">${totalChips}</div><div class="l">Assignments shown</div></div>
+    <div class="stat"><div class="n">${benchWorkers.length}</div><div class="l">Bench</div></div>`;
+
+  const COL_W=60,JOB_W=170,ACT_W=48;
+  const totalW=ACT_W+JOB_W+dates.length*COL_W;
+  let html=`<table style="width:${totalW}px;">`;
+  html+='<thead><tr>';
+  html+=`<th style="width:${ACT_W}px;background:#fafaf8;"></th>`;
+  html+=`<th style="width:${JOB_W}px;text-align:left;padding:6px 8px;background:#fafaf8;">Job site</th>`;
+  dates.forEach(d=>{
+    const dk=dateKey(d);
+    const past=isPast(d)&&!isToday(d),today=isToday(d),wknd=isWeekend(d),delayed=isDelayDay(dk);
+    let cls='';
+    if(past) cls='past-h'; else if(today) cls='today-h';
+    if(wknd) cls+=(cls?' ':'')+'wknd-h';
+    if(delayed&&!wknd) cls+=(cls?' ':'')+'delay-h';
+    const tb=today?'<span class="today-badge">today</span>':isYest(d)?'<span style="font-size:8px;color:#aaa;display:block;">yest.</span>':'';
+    const dlb=delayed?'<span style="font-size:8px;color:#9a3412;display:block;font-weight:700;">+delay</span>':'';
+    html+=`<th class="${cls}" style="width:${COL_W}px;">${DNAMES[d.getDay()]}<br><span style="font-weight:400;font-size:10px;">${fmtDate(d)}</span>${tb}${dlb}</th>`;
+  });
+  html+='</tr><tr>';
+  html+=`<td colspan="2" style="background:#fafaf8;padding:3px 8px;font-size:10px;color:#aaa;vertical-align:middle;border:1px solid #e5e3de;">weather — click day to set</td>`;
+  dates.forEach(d=>{
+    const dk=dateKey(d);
+    const wx=state.weather[dk];
+    const past=isPast(d)&&!isToday(d),wknd=isWeekend(d),delayed=isDelayDay(dk),active=editingWxDay===dk;
+    let cls='wx-cell';
+    if(past) cls+=' past'; if(wknd) cls+=' wknd'; if(delayed&&!wknd) cls+=' delay-wx';
+    html+=`<td style="padding:0;width:${COL_W}px;border:1px solid #e5e3de;">
+      <div class="${cls}" onclick="${past?'':'openWxPicker(\''+dk+'\')'}" style="${active?'background:#eff6ff;':''}" title="${wx?wx.label:'Set weather'}">
+        ${wx?`<span>${wx.icon}</span>${delayed?'<span class="delay-tag">+1d</span>':''}`:
+        '<span style="font-size:10px;color:#ccc;">—</span>'}
+      </div></td>`;
+  });
+  html+='</tr></thead><tbody>';
+
+  if(visibleJobs.length===0){
+    html+=`<tr><td colspan="${dates.length+2}" style="font-size:13px;color:#aaa;font-style:italic;text-align:center;padding:20px;">No jobs yet — add one above.</td></tr>`;
+  }
+
+  visibleJobs.forEach(job=>{
+    const ji=job.idx;
+    const checkIcon=job.done?'&#8635;':'&#10003;';
+    const delayCount=Object.keys(state.weather).filter(dk=>{
+      const ph=getPhaseForDay(job,dk);
+      return ph&&ph.phase==='delay';
+    }).length;
+    html+=`<tr>
+      <td class="act-cell">
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:center;padding:4px 0;">
+          <button class="jbtn done-btn" title="${job.done?'Reactivate':'Mark complete'}" onclick="toggleDone(${ji})">${checkIcon}</button>
+          <button class="jbtn del-btn" title="Delete job" onclick="deleteJob(${ji})">&#128465;</button>
+        </div>
+      </td>
+      <td class="job-cell${job.done?' done':''}">
+        <div style="margin-bottom:2px;">${job.done?`<span style="text-decoration:line-through;opacity:0.5">${job.name}</span>`:job.name}</div>
+        <div style="font-size:9px;color:#aaa;">Start: ${job.startDate||'—'} &nbsp;·&nbsp; ${job.erect}d erect / ${job.clean}d clean</div>
+        ${delayCount>0?`<div style="font-size:9px;color:#9a3412;font-weight:700;">&#9888; ${delayCount} weather delay${delayCount>1?'s':''}</div>`:''}
+        ${(job.inclSat||job.inclSun)?`<div style="font-size:9px;color:#16a34a;">+wknd: ${job.inclSat?'Sat ':''} ${job.inclSun?'Sun':''}</div>`:''}
+        <button class="jbtn" style="font-size:10px;padding:3px 6px;width:100%;margin-top:5px;" onclick="openDurModal(${ji})">&#9881; Edit phase</button>
+      </td>`;
+    dates.forEach(d=>{
+      const dk=dateKey(d);
+      const past=isPast(d)&&!isToday(d),today=isToday(d),wknd=isWeekend(d);
+      const phase=getPhaseForDay(job,dk);
+      const onSite=state.workers.filter(w=>getJobForDay(w.name,dk)===ji);
+      let cc='day-cell';
+      if(past) cc+=' past'; else if(today&&!job.done) cc+=' today-col';
+      if(wknd) cc+=' wknd';
+      if(phase&&phase.phase==='delay') cc+=' delay-day';
+      if(job.done) cc+=' done-row';
+      html+=`<td class="${cc}">`;
+      if(phase){
+        if(phase.phase==='erect'){
+          html+=`<div style="width:100%;height:7px;border-radius:2px;background:#22c55e;margin:2px 0;" title="Erection day ${phase.day}/${phase.total}"></div>`;
+          html+=`<div style="font-size:9px;font-weight:700;padding:0 2px;border-radius:3px;display:inline-block;margin-bottom:2px;background:#dcfce7;color:#15803d;">E ${phase.day}/${phase.total}</div>`;
+        } else if(phase.phase==='clean'){
+          html+=`<div style="width:100%;height:7px;border-radius:2px;background:#3b82f6;margin:2px 0;" title="Cleanup day ${phase.day}/${phase.total}"></div>`;
+          html+=`<div style="font-size:9px;font-weight:700;padding:0 2px;border-radius:3px;display:inline-block;margin-bottom:2px;background:#dbeafe;color:#1d4ed8;">C ${phase.day}/${phase.total}</div>`;
+        } else if(phase.phase==='delay'){
+          const bc=phase.underlying==='erect'?'#22c55e':'#3b82f6';
+          html+=`<div style="width:100%;height:7px;border-radius:2px;background:repeating-linear-gradient(45deg,${bc},${bc} 4px,#fed7aa 4px,#fed7aa 8px);margin:2px 0;" title="Weather delay"></div>`;
+          html+=`<div style="font-size:9px;font-weight:700;padding:0 2px;border-radius:3px;display:inline-block;margin-bottom:2px;background:#fed7aa;color:#9a3412;">+1d ${phase.underlying==='erect'?'E':'C'}</div>`;
+        } else if(phase.phase==='weekend'){
+          html+=`<div style="width:100%;height:7px;border-radius:2px;background:#d1d5db;margin:2px 0;"></div>`;
+          html+=`<div style="font-size:9px;color:#aaa;padding:0 2px;">wknd</div>`;
+        }
+      }
+      onSite.forEach(w=>{
+        if(past||job.done){
+          html+=`<div class="chip chip-past"><span>${w.name}</span></div>`;
+        } else {
+          html+=`<div class="chip ${TRADE_CLASS[w.trade]}" onclick="delAssign('${w.name}','${dk}');render()" title="Click to remove">&#10005;<span>${w.name}</span></div>`;
+        }
+      });
+      html+='</td>';
+    });
+    html+='</tr>';
+  });
+
+  html+='</tbody></table>';
+  document.getElementById('board').innerHTML=html;
+
+  let bhtml=`<h3>Bench / unassigned (${benchWorkers.length})</h3>`;
+  if(benchWorkers.length){
+    bhtml+='<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:8px;">';
+    benchWorkers.forEach(w=>{
+      const wi=state.workers.findIndex(s=>s.name===w.name);
+      bhtml+=`<span class="bench-chip ${TRADE_CLASS[w.trade]}">${w.name} &middot; ${TRADE_LABEL[w.trade]}<span class="bx" onclick="deleteWorker(${wi})">&#10005;</span></span>`;
+    });
+    bhtml+='</div>';
+  } else {
+    bhtml+=`<p style="font-size:13px;color:#aaa;margin-top:6px;">Everyone has at least one assignment this period.</p>`;
+  }
+  document.getElementById('bench-section').innerHTML=bhtml;
+
+  const futureDates=getVisibleDates().filter(d=>!isPast(d)||isToday(d));
+  const activeJobs=state.jobs.map((j,i)=>({...j,idx:i})).filter(j=>!j.done);
+  document.getElementById('aw').innerHTML=state.workers.map(w=>`<option value="${w.name}">${w.name} (${TRADE_LABEL[w.trade]})</option>`).join('');
+  document.getElementById('aj').innerHTML=activeJobs.map(j=>`<option value="${j.idx}">${j.name}</option>`).join('');
+  document.getElementById('ad').innerHTML=futureDates.map(d=>`<option value="${dateKey(d)}">${DNAMES[d.getDay()]} ${fmtDate(d)}${isToday(d)?' — today':''}</option>`).join('');
+}
+
+function doAssign(){
+  const w=document.getElementById('aw').value;
+  const j=parseInt(document.getElementById('aj').value);
+  const d=document.getElementById('ad').value;
+  if(w&&!isNaN(j)&&d){setAssign(w,d,j);render();}
+}
+function doUnassign(){
+  const w=document.getElementById('aw').value;
+  const d=document.getElementById('ad').value;
+  if(w&&d){delAssign(w,d);render();}
+}
+
+render();
+</script>
+</body>
+</html>
